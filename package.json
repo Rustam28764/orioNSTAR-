@@ -1,0 +1,16 @@
+{
+  "name": "elizagaming-orionstars-staging",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Authorized read-only Orion Stars admin login monitoring and ElizaGaming source snapshot",
+  "scripts": {
+    "test:login": "node scripts/orion-web-login.js --self-test",
+    "test:alerts": "node scripts/orion-telegram-alert.js --self-test",
+    "login:status": "node scripts/orion-web-login.js",
+    "alerts": "node scripts/orion-telegram-alert.js",
+    "test:telegram": "node scripts/orion-telegram-alert.js --test-alert",
+    "forms:inspect": "node scripts/orion-form-check.js"
+  },
+  "dependencies": { "playwright": "^1.58.0" },
+  "engines": { "node": ">=20" }
+}
