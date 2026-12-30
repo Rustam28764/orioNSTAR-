@@ -1,0 +1,27 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+secrets.*
+# Browser profiles and authentication state
+playwright/.auth/
+user-data/
+storage-state*.json
+cookies*.json
+session*.json
+# Python and Node
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# Debug and operational artifacts
+*.log
+logs/
+artifacts/
+screenshots/
+.DS_Store
