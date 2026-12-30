@@ -1,8 +1,8 @@
 # Eliza Gaming — Orion Stars staging integration
 
-> **Status: staging/read-only. Not a finished Orion Stars API or credit-transfer implementation.**
+> **Status: staging. The Milky Way and Orion Stars portal code is tested only against a fake portal, and live transfers are off by default.**
 
-This is a GitHub-ready source snapshot assembled from the user's stored `orion-integration-source.zip` and earlier read-only Orion browser test files. It is not copied from the third-party `milkyway-orionstars-login` project. Its layout serves a similar purpose, but it preserves the original Node.js/Playwright scripts and the Python modules.
+This is a GitHub-ready source snapshot assembled from the user's stored `orion-integration-source.zip` and earlier read-only Orion browser test files. It preserves the original Node.js/Playwright scripts and Python modules. The Milky Way / Orion Stars portal client was added later and is based on the `milkyway-orionstars-login` project.
 
 ## Structure
 
@@ -31,6 +31,29 @@ To receive Telegram status notifications, set `ORION_TELEGRAM_BOT_TOKEN` and `OR
 
 For a manual staging form inspection, use `npm run forms:inspect` with the dedicated test account configured locally via `ORION_TEST_ACCOUNT`. Verify account identity first; **do not** submit transactions in this staging workflow.
 
+## Milky Way and Orion Stars
+
+- `backend/lib/agent_portal.py`: portal client for both games. A staff member types the CAPTCHA code.
+- `backend/lib/portal_wallet.py`: loads wallet money into a game with `load_game(...)`.
+- `scripts/portal-login-check.py`: read-only login check.
+- `backend/tests/test_portals.py`: offline tests.
+
+```bash
+pip install requests
+python backend/tests/test_portals.py
+python scripts/portal-login-check.py
+```
+
+To connect it to the backend:
+
+1. Set the `MILKY_WAY_*` and `ORION_STARS_*` values from `.env.example`.
+2. Add two admin-only routes per game: one returns the image from `portal(game).start_login()`, the other passes the typed code to `portal(game).finish_login(code)`. Run both in a worker thread.
+3. Store each player's game account in `game_accounts` with `user_id`, `game`, `username` and `status: "active"`.
+4. Run one backend worker for these games, because the login session is kept in memory.
+5. Test on staging with a test player before setting `*_LIVE_TRANSFERS=true`.
+
+Only whole-dollar amounts are accepted. If the portal does not clearly confirm a load, `load_game` returns `needs_review` and keeps the money reserved. Check the portal by hand before refunding or completing it; do not retry it.
+
 ## Integration status
 
 | Component | Reality |
@@ -38,8 +61,9 @@ For a manual staging form inspection, use `npm run forms:inspect` with the dedic
 | Admin webpage navigation and visible login detection | Local diagnostic logic; offline tests pass |
 | Browser session / server session verification | Not implemented |
 | Telegram alerts | Notification logic self-tested; real delivery must be verified separately |
-| Player creation on live Orion Stars | Not included / not proven |
-| Real Recharge / Redeem | Not implemented; only read-only form inspection |
+| Milky Way / Orion Stars login, player creation, recharge, redeem, password reset | In `agent_portal.py`; offline tests pass, not proven on the live sites |
+| Wallet to game loading | In `portal_wallet.py`; off by default, not tested with a real database |
+| Game to wallet redeem | Portal call only; not connected to the wallet |
 | Eliza Gaming wallet helpers | Source present; cannot run without broader backend dependencies |
 | 24/7 unattended production operation | Not verified |
 | Age / location eligibility and financial compliance | Not covered by this module; enforce where legally applicable before live service |

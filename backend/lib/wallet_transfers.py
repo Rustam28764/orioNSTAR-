@@ -21,7 +21,7 @@ class ActiveWalletTransferExists(Exception):
 
 
 async def reserve_wallet_load(user_id, game, amount_cents, request_id):
-    if game not in ("juwa", "game-vault", "cash-machine"):
+    if game not in ("juwa", "game-vault", "cash-machine", "milky-way", "orion-stars"):
         raise ValueError("Unsupported game")
 
     if type(amount_cents) is not int or amount_cents <= 0:
@@ -84,7 +84,7 @@ async def reserve_wallet_load(user_id, game, amount_cents, request_id):
             if lock.matched_count != 1:
                 raise ActiveWalletTransferExists()
 
-        if game in ("juwa", "game-vault"):
+        if game in ("juwa", "game-vault", "milky-way", "orion-stars"):
             secured_account = await db.game_accounts.find_one({
                 "user_id": user_id, "game": game, "status": "active",
                 "security_state": {"$ne": "shared_unfunded"},
