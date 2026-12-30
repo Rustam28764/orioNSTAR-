@@ -36,6 +36,8 @@ def random_username(game):
         "cash-machine": "cm",
         "fire-kirin": "fk",
         "vegas-sweeps": "vs",
+        "milky-way": "mw",
+        "orion-stars": "os",
     }
     prefix = prefixes.get(game)
     if prefix is None:
@@ -71,7 +73,7 @@ def generated_password(game, username=""):
             value = "".join(secrets.choice(string.digits) for _ in range(8))
         elif game == "cash-machine":
             value = readable_password(14, mixed_case=False)
-        elif game == "fire-kirin":
+        elif game in ("fire-kirin", "milky-way", "orion-stars"):
             value = readable_password(10, mixed_case=False)
         elif game == "juwa":
             value = readable_password(14)
